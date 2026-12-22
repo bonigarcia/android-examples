@@ -23,6 +23,8 @@ import android.os.IBinder
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -32,12 +34,14 @@ class StartedService : Service() {
         const val EXTRA_INPUT = "extra_input"
     }
 
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val input = intent?.getStringExtra(EXTRA_INPUT) ?: getString(R.string.no_input)
 
-        CoroutineScope(Dispatchers.IO).launch {
+        serviceScope.launch {
             for (i in 1..10) {
                 @SuppressLint("StringFormatMatches") Log.d(
                     TAG,
@@ -52,6 +56,7 @@ class StartedService : Service() {
     }
 
     override fun onDestroy() {
+        serviceScope.cancel() // Stop the pending work when the service is destroyed
         super.onDestroy()
         Log.d(TAG, getString(R.string.service_destroyed))
     }

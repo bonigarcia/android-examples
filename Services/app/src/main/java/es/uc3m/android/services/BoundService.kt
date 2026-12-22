@@ -22,6 +22,8 @@ import android.os.Binder
 import android.os.IBinder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +31,7 @@ import kotlinx.coroutines.launch
 
 class BoundService : Service() {
     private val binder = LocalBinder()
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _progress = MutableStateFlow(0)
     val progress: StateFlow<Int> = _progress
 
@@ -38,8 +41,13 @@ class BoundService : Service() {
 
     override fun onBind(intent: Intent): IBinder = binder
 
+    override fun onDestroy() {
+        serviceScope.cancel() // Stop the pending work when the service is destroyed
+        super.onDestroy()
+    }
+
     fun startTask() {
-        CoroutineScope(Dispatchers.IO).launch {
+        serviceScope.launch {
             for (i in 1..100) {
                 delay(100)
                 _progress.value = i
