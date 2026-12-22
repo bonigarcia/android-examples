@@ -35,7 +35,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -85,9 +85,9 @@ fun GeocodingApp(modifier: Modifier = Modifier) {
     var lngInput by remember { mutableStateOf("") }
 
     // Collect ViewModel state
-    val address by viewModel.address.collectAsState()
-    val coordinates by viewModel.coordinates.collectAsState()
-    val errorMessage by viewModel.errorMessage.collectAsState()
+    val address by viewModel.address.collectAsStateWithLifecycle()
+    val coordinates by viewModel.coordinates.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier

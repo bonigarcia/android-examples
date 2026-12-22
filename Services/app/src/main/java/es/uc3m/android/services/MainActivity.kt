@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.uc3m.android.services.ui.theme.MyAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -116,7 +116,7 @@ fun ServiceDemoApp(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         if (serviceBound) {
-            val progress by boundService?.progress?.collectAsState() ?: mutableIntStateOf(0)
+            val progress by boundService?.progress?.collectAsStateWithLifecycle() ?: mutableIntStateOf(0)
 
             Text(stringResource(R.string.progress, progress))
             Spacer(modifier = Modifier.height(8.dp))

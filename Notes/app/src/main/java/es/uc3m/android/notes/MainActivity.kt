@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.uc3m.android.notes.ui.theme.MyAppTheme
 
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun NoteListScreen(viewModel: NoteViewModel = viewModel()) {
+    val notes by viewModel.notes.collectAsStateWithLifecycle()
     var showAddNoteDialog by remember { mutableStateOf(false) }
     var noteToEdit by remember { mutableStateOf<Note?>(null) }
 
@@ -77,7 +79,7 @@ fun NoteListScreen(viewModel: NoteViewModel = viewModel()) {
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
             LazyColumn {
-                items(viewModel.notes) { note ->
+                items(notes) { note ->
                     NoteItem(
                         note = note,
                         onNoteClick = { noteToEdit = it },

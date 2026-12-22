@@ -45,7 +45,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.uc3m.android.rest.model.Recipe
 import es.uc3m.android.rest.model.Todo
@@ -75,9 +75,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainScreen(viewModel: RestViewModel = viewModel()) {
-    val todos by viewModel.todos.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
-    val snackMessage by viewModel.snackMessage.collectAsState()
+    val todos by viewModel.todos.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val snackMessage by viewModel.snackMessage.collectAsStateWithLifecycle()
 
     var showDialog by remember { mutableStateOf(false) }
     var isHome by remember { mutableStateOf(true) }

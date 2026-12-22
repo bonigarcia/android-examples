@@ -16,27 +16,30 @@
  */
 package es.uc3m.android.notes
 
-import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 class NoteViewModel : ViewModel() {
-    private val _notes = mutableStateListOf<Note>()
-    val notes: List<Note> get() = _notes
+    private val _notes = MutableStateFlow<List<Note>>(emptyList())
+    val notes: StateFlow<List<Note>> = _notes.asStateFlow()
 
     private var nextId = 1 // Auto-increment ID
 
     fun addNote(title: String, body: String) {
-        _notes.add(Note(id = nextId++, title = title, body = body))
+        val note = Note(id = nextId++, title = title, body = body)
+        _notes.update { it + note }
     }
 
     fun updateNote(id: Int, title: String, body: String) {
-        val noteIndex = _notes.indexOfFirst { it.id == id }
-        if (noteIndex != -1) {
-            _notes[noteIndex] = _notes[noteIndex].copy(title = title, body = body)
+        _notes.update { notes ->
+            notes.map { if (it.id == id) it.copy(title = title, body = body) else it }
         }
     }
 
     fun deleteNote(id: Int) {
-        _notes.removeAll { it.id == id }
+        _notes.update { notes -> notes.filterNot { it.id == id } }
     }
 }

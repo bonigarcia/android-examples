@@ -22,8 +22,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(viewModel: MyViewModel = viewModel()) {
     val navController = rememberNavController()
-    val routeState by viewModel.route.collectAsState()
+    val routeState by viewModel.route.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,

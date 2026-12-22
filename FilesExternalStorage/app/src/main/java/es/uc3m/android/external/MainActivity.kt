@@ -44,7 +44,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +65,7 @@ import es.uc3m.android.external.ui.theme.MyAppTheme
 import es.uc3m.android.external.viewmodel.MyViewModel
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,8 +94,8 @@ fun ExternalStorageScreen(modifier: Modifier = Modifier) {
             }
         })
 
-    val fileContent by viewModel.fileContent.collectAsState()
-    val loadedImage by viewModel.loadedImage.collectAsState()
+    val fileContent by viewModel.fileContent.collectAsStateWithLifecycle()
+    val loadedImage by viewModel.loadedImage.collectAsStateWithLifecycle()
 
     val defaultNameValue = stringResource(R.string.default_file_name)
     val defaultFileContent = stringResource(R.string.default_file_content)

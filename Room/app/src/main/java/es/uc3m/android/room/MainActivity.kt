@@ -40,7 +40,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.uc3m.android.room.model.Note
 import es.uc3m.android.room.ui.theme.MyAppTheme
@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
 fun MainScreen(viewModel: MyViewModel = viewModel()) {
     val showAddNoteDialog = remember { mutableStateOf(false) }
     val noteToEdit = remember { mutableStateOf<Note?>(null) }
-    val notes by viewModel.notes.collectAsState(initial = emptyList())
+    val notes by viewModel.notes.collectAsStateWithLifecycle(initialValue = emptyList())
 
     Scaffold(
         floatingActionButton = {

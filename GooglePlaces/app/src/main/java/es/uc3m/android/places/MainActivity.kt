@@ -37,7 +37,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +46,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.uc3m.android.places.ui.theme.MyAppTheme
 import es.uc3m.android.places.viewmovel.MyViewModel
@@ -96,7 +96,7 @@ fun PlacesScreen(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         // Search results
-        val predictions by viewModel.predictions.collectAsState()
+        val predictions by viewModel.predictions.collectAsStateWithLifecycle()
         if (predictions.isNotEmpty()) {
             Text(
                 stringResource(R.string.search_results),
@@ -112,7 +112,7 @@ fun PlacesScreen(modifier: Modifier = Modifier) {
         }
 
         // Selected place details
-        val selectedPlace by viewModel.selectedPlace.collectAsState()
+        val selectedPlace by viewModel.selectedPlace.collectAsStateWithLifecycle()
         selectedPlace?.let { place ->
             Spacer(modifier = Modifier.height(16.dp))
             Text(

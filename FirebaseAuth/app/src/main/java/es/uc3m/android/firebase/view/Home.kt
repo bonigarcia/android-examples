@@ -42,7 +42,6 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.uc3m.android.firebase.R
 import es.uc3m.android.firebase.model.Note
 import es.uc3m.android.firebase.viewmodel.MyViewModel
@@ -63,8 +63,8 @@ fun HomeScreen(viewModel: MyViewModel) {
     val noteToEdit = remember { mutableStateOf<Note?>(null) }
     val snackHostState = remember { SnackbarHostState() }
 
-    val notes by viewModel.notes.collectAsState()
-    val snackMessage by viewModel.snackMessage.collectAsState()
+    val notes by viewModel.notes.collectAsStateWithLifecycle()
+    val snackMessage by viewModel.snackMessage.collectAsStateWithLifecycle()
 
     Scaffold(topBar = {
         TopAppBar(title = {}, actions = {
