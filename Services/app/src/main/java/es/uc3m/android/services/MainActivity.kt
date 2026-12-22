@@ -16,14 +16,18 @@
  */
 package es.uc3m.android.services
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context.BIND_AUTO_CREATE
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.uc3m.android.services.ui.theme.MyAppTheme
 
@@ -88,6 +94,16 @@ fun ServiceDemoApp(modifier: Modifier = Modifier) {
         }
     }
 
+    // The notification of the foreground service requires this permission since Android 13
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -107,6 +123,21 @@ fun ServiceDemoApp(modifier: Modifier = Modifier) {
             context.startService(intent)
         }) {
             Text(stringResource(R.string.start_service))
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Foreground Service
+        Text(
+            stringResource(R.string.foreground_service),
+            style = MaterialTheme.typography.headlineSmall
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = {
+            val intent = Intent(context, ForegroundService::class.java)
+            ContextCompat.startForegroundService(context, intent)
+        }) {
+            Text(stringResource(R.string.start_foreground_service))
         }
 
         Spacer(modifier = Modifier.height(32.dp))
