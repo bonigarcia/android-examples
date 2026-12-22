@@ -32,9 +32,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -95,15 +97,16 @@ fun HomeScreen(navController: NavController) {
             Text(stringResource(R.string.button_msg))
         }
     }
-    val secondScreenResult = navController.currentBackStackEntry
-        ?.savedStateHandle
-        ?.getLiveData<String>("message")?.observeAsState()
-    secondScreenResult?.value?.let {
-        Toast.makeText(
-            LocalContext.current,
-            secondScreenResult.value,
-            Toast.LENGTH_SHORT
-        ).show()
+    // Observe the result set by the second screen
+    val context = LocalContext.current
+    val savedStateHandle = remember { navController.currentBackStackEntry?.savedStateHandle }
+    val message = savedStateHandle?.getStateFlow<String?>("message", null)?.collectAsState()?.value
+    LaunchedEffect(message) {
+        message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            // Reset the result to avoid showing it repeatedly
+            savedStateHandle["message"] = null
+        }
     }
 }
 
