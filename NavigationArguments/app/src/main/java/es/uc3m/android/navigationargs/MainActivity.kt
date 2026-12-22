@@ -16,6 +16,7 @@
  */
 package es.uc3m.android.navigationargs
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -86,7 +87,9 @@ fun FirstScreen(navController: NavController, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth()
         )
         Button(
-            onClick = { navController.navigate("second/$text") },
+            // Encode the argument, since it can contain reserved characters (e.g., "/")
+            onClick = { navController.navigate("second/${Uri.encode(text)}") },
+            enabled = text.isNotBlank()
         ) {
             Text(stringResource(R.string.button_msg))
         }
