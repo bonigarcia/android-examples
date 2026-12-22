@@ -40,16 +40,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.google.maps.DirectionsApi
-import com.google.maps.GeoApiContext
-import com.google.maps.PendingResult
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapType
@@ -57,10 +57,9 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
-import com.google.maps.model.DirectionsResult
-import com.google.maps.model.DirectionsRoute
-import com.google.maps.model.TravelMode
+import es.uc3m.android.directions.model.Route
 import es.uc3m.android.directions.ui.theme.MyAppTheme
+import es.uc3m.android.directions.viewmodel.RoutesViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -78,12 +77,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun RouteMapperApp(modifier: Modifier = Modifier) {
-    var origin by remember { mutableStateOf("") }
-    var destination by remember { mutableStateOf("") }
-    var routes by remember { mutableStateOf<List<DirectionsRoute>?>(null) }
-    var isLoading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+fun RouteMapperApp(modifier: Modifier = Modifier, viewModel: RoutesViewModel = viewModel()) {
+    val routes by viewModel.routes.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+    var origin by rememberSaveable { mutableStateOf("") }
+    var destination by rememberSaveable { mutableStateOf("") }
 
     Column(
         modifier = modifier
@@ -94,7 +93,8 @@ fun RouteMapperApp(modifier: Modifier = Modifier) {
             value = origin,
             onValueChange = { origin = it },
             label = { Text(stringResource(R.string.origin)) },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -103,35 +103,21 @@ fun RouteMapperApp(modifier: Modifier = Modifier) {
             value = destination,
             onValueChange = { destination = it },
             label = { Text(stringResource(R.string.destination)) },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = {
-                if (origin.isNotEmpty() && destination.isNotEmpty()) {
-                    isLoading = true
-                    error = null
-                    getDirections(origin, destination) { result, err ->
-                        isLoading = false
-                        if (err != null) {
-                            routes = null
-                            error = err
-                        } else {
-                            routes = result?.routes?.toList()
-                            error = null
-                        }
-                    }
-                }
-            },
+            onClick = { viewModel.computeRoutes(origin, destination) },
             modifier = Modifier.fillMaxWidth(),
-            enabled = !isLoading && origin.isNotEmpty() && destination.isNotEmpty()
+            enabled = !isLoading && origin.isNotBlank() && destination.isNotBlank()
         ) {
-            Text(if (isLoading) stringResource(R.string.loading) else stringResource(R.string.get_directions))
+            Text(stringResource(if (isLoading) R.string.loading else R.string.get_directions))
         }
 
-        error?.let {
+        errorMessage?.let {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.error, it), color = MaterialTheme.colorScheme.error
@@ -140,27 +126,27 @@ fun RouteMapperApp(modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        routes?.let {
-            RouteMapView(routes = it)
+        if (routes.isNotEmpty()) {
+            RouteMapView(routes = routes)
         }
     }
 }
 
 @Composable
-fun RouteMapView(routes: List<DirectionsRoute>) {
-    // Default to first route's start location
-    val firstRoute = routes.first()
-    val startLocation = LatLng(
-        firstRoute.legs[0].startLocation.lat, firstRoute.legs[0].startLocation.lng
-    )
+fun RouteMapView(routes: List<Route>) {
+    // For route selection if multiple routes exist
+    var selectedRouteIndex by remember(routes) { mutableIntStateOf(0) }
+    val selectedRoute = routes[selectedRouteIndex]
 
-    // Camera position state
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(startLocation, 12f)
+    // Convert the GeoJSON coordinates (longitude, latitude) to LatLng objects
+    val points = remember(selectedRoute) {
+        selectedRoute.polyline.geoJsonLinestring.coordinates.map { LatLng(it[1], it[0]) }
     }
 
-    // For route selection if multiple routes exist
-    var selectedRouteIndex by remember { mutableIntStateOf(0) }
+    // Default to the start location
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(points.first(), 12f)
+    }
 
     Column(Modifier.fillMaxSize()) {
         // Route selector if multiple routes
@@ -170,6 +156,10 @@ fun RouteMapView(routes: List<DirectionsRoute>) {
             }
         }
 
+        Text(stringResource(R.string.distance, selectedRoute.localizedValues.distance.text))
+        Text(stringResource(R.string.duration, selectedRoute.localizedValues.duration.text))
+        Spacer(modifier = Modifier.height(8.dp))
+
         // Render map
         GoogleMap(
             modifier = Modifier.weight(1f),
@@ -177,48 +167,24 @@ fun RouteMapView(routes: List<DirectionsRoute>) {
             properties = MapProperties(mapType = MapType.NORMAL)
         ) {
             // Draw the selected route
-            val selectedRoute = routes[selectedRouteIndex]
-            DrawRoute(selectedRoute)
-            val starMarker = rememberUpdatedMarkerState(
-                position = LatLng(
-                    selectedRoute.legs[0].startLocation.lat, selectedRoute.legs[0].startLocation.lng
-                )
-            )
-            val endMarker = rememberUpdatedMarkerState(
-                position = LatLng(
-                    selectedRoute.legs[0].endLocation.lat, selectedRoute.legs[0].endLocation.lng
-                )
-            )
+            Polyline(points = points, color = Color.Blue, width = 8f)
 
             // Add markers for start and end
             Marker(
-                state = starMarker,
-                title = stringResource(R.string.start, selectedRoute.legs[0].startAddress)
+                state = rememberUpdatedMarkerState(position = points.first()),
+                title = stringResource(R.string.start)
             )
             Marker(
-                state = endMarker,
-                title = stringResource(R.string.end, selectedRoute.legs[0].endAddress)
+                state = rememberUpdatedMarkerState(position = points.last()),
+                title = stringResource(R.string.end)
             )
         }
     }
 }
 
 @Composable
-fun DrawRoute(route: DirectionsRoute) {
-    // Convert the polyline points to LatLng objects
-    val pathPoints = remember(route) {
-        route.overviewPolyline.decodePath().map { LatLng(it.lat, it.lng) }
-    }
-
-    // Draw the polyline
-    Polyline(
-        points = pathPoints, color = Color.Blue, width = 8f
-    )
-}
-
-@Composable
 fun RouteSelector(
-    routes: List<DirectionsRoute>, selectedIndex: Int, onSelectionChanged: (Int) -> Unit
+    routes: List<Route>, selectedIndex: Int, onSelectionChanged: (Int) -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -242,22 +208,4 @@ fun RouteSelector(
             if (index < routes.size - 1) Spacer(modifier = Modifier.width(4.dp))
         }
     }
-}
-
-fun getDirections(
-    origin: String, destination: String, callback: (DirectionsResult?, String?) -> Unit
-) {
-    val context = GeoApiContext.Builder().apiKey(BuildConfig.MAPS_API_KEY).build()
-
-    DirectionsApi.newRequest(context).mode(TravelMode.DRIVING).origin(origin)
-        .destination(destination).alternatives(true)
-        .setCallback(object : PendingResult.Callback<DirectionsResult> {
-            override fun onResult(result: DirectionsResult) {
-                callback(result, null)
-            }
-
-            override fun onFailure(e: Throwable) {
-                callback(null, e.message)
-            }
-        })
 }
