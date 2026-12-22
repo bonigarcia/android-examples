@@ -25,10 +25,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -42,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import es.uc3m.android.firebase.R
@@ -52,8 +53,8 @@ import es.uc3m.android.firebase.viewmodel.MyViewModel
 @Composable
 fun SignUpScreen(viewModel: MyViewModel) {
     var login by rememberSaveable {  mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirmPasswd by rememberSaveable { mutableStateOf("") }
+    val password = rememberTextFieldState()
+    val confirmPasswd = rememberTextFieldState()
     var showDialog by rememberSaveable { mutableStateOf(false) }
 
     Row(modifier = Modifier.fillMaxSize()) {
@@ -87,30 +88,24 @@ fun SignUpScreen(viewModel: MyViewModel) {
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
-                TextField(
-                    value = password,
-                    onValueChange = { password = it },
+                SecureTextField(
+                    state = password,
                     placeholder = {
                         Text(stringResource(R.string.password_edit_text))
-                    },
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    }
                 )
-                TextField(
-                    value = confirmPasswd,
-                    onValueChange = { confirmPasswd = it },
+                SecureTextField(
+                    state = confirmPasswd,
                     placeholder = {
                         Text(stringResource(R.string.confirm_edit_text))
-                    },
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    }
                 )
                 Button(
                     onClick = {
-                        if (password != confirmPasswd) {
+                        if (password.text.toString() != confirmPasswd.text.toString()) {
                             showDialog = true
                         } else {
-                            viewModel.signUp(login, password)
+                            viewModel.signUp(login, password.text.toString())
                         }
                     },
                     modifier = Modifier

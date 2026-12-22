@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import es.uc3m.android.takepicture.ui.theme.MyAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -80,7 +81,9 @@ fun CameraCaptureScreen() {
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            val bitmap = result.data?.extras?.get("data") as? Bitmap
+            val bitmap = result.data?.let {
+                IntentCompat.getParcelableExtra(it, "data", Bitmap::class.java)
+            }
             imageBitmap = bitmap
         }
     }

@@ -29,10 +29,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -46,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
@@ -74,7 +75,7 @@ fun MyConstraintLayout(modifier: Modifier = Modifier) {
     ) {
         // State variables for text fields
         var login by rememberSaveable { mutableStateOf("") }
-        var password by rememberSaveable { mutableStateOf("") }
+        val password = rememberTextFieldState()
 
         // Guideline from the start of the parent at 15% the width
         val startGuideline = createGuidelineFromStart(0.15f)
@@ -120,9 +121,8 @@ fun MyConstraintLayout(modifier: Modifier = Modifier) {
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
-        TextField(
-            value = password,
-            onValueChange = { password = it },
+        SecureTextField(
+            state = password,
             modifier = Modifier
                 .constrainAs(passwordField) {
                     top.linkTo(loginField.bottom)
@@ -130,9 +130,7 @@ fun MyConstraintLayout(modifier: Modifier = Modifier) {
                 },
             placeholder = {
                 Text(stringResource(R.string.password_edit_text))
-            },
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+            }
         )
         Button(
             onClick = {
@@ -178,7 +176,7 @@ fun MyConstraintLayout(modifier: Modifier = Modifier) {
 fun MyLayout(modifier: Modifier = Modifier) {
     // State variables for text fields
     var login by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    val password = rememberTextFieldState()
 
     Row(modifier = modifier.fillMaxSize()) {
         // Left spacer (15% width)
@@ -213,14 +211,11 @@ fun MyLayout(modifier: Modifier = Modifier) {
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
-                TextField(
-                    value = password,
-                    onValueChange = { password = it },
+                SecureTextField(
+                    state = password,
                     placeholder = {
                         Text(stringResource(R.string.password_edit_text))
-                    },
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    }
                 )
                 Button(
                     onClick = {
