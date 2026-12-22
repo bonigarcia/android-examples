@@ -81,7 +81,6 @@ fun MainScreen(viewModel: RestViewModel = viewModel()) {
 
     var showDialog by remember { mutableStateOf(false) }
     var isHome by remember { mutableStateOf(true) }
-    var fetching by remember { mutableStateOf(false) }
     val snackHostState = remember { SnackbarHostState() }
 
     Scaffold(floatingActionButton = {
@@ -99,12 +98,10 @@ fun MainScreen(viewModel: RestViewModel = viewModel()) {
             if (isHome) {
                 Button(onClick = {
                     isHome = false
+                    viewModel.fetchTodos()
                 }) {
                     Text(stringResource(R.string.get_todos))
                 }
-            } else if (!fetching) {
-                viewModel.fetchTodos()
-                fetching = true
             } else if (isLoading) {
                 CircularProgressIndicator()
             } else {
