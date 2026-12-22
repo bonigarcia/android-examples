@@ -40,12 +40,12 @@ import es.uc3m.android.broadcastreceiver.ui.theme.MyAppTheme
 class MainActivity : ComponentActivity() {
 
     private val myBroadcastIntent = "es.uc3m.android.sendbroadcast"
+    private val receiver = MyReceiver()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Register my broadcast receiver
-        val receiver = MyReceiver()
         val filter = IntentFilter().apply {
             addAction(myBroadcastIntent)
             addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
@@ -70,6 +70,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        // Receivers registered at runtime must be unregistered to avoid leaks
+        unregisterReceiver(receiver)
+        super.onDestroy()
     }
 }
 
