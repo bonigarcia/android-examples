@@ -136,7 +136,9 @@ fun MainScreen(modifier: Modifier = Modifier) {
     ) {
         Button(
             onClick = {
-                if (!permissionsGranted) {
+                if (permissionsGranted) {
+                    startListening = true
+                } else {
                     permissionLauncher.launch(permission)
                 }
             }) {
