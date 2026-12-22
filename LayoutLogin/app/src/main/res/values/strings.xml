@@ -6,4 +6,6 @@
     <string name="password_edit_text">Password</string>
     <string name="login_button_text">Login</string>
     <string name="don_t_have_an_account_sign_up">Don\'t have an account? Sign up</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
 </resources>

@@ -29,9 +29,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SecureTextField
@@ -121,16 +124,13 @@ fun MyConstraintLayout(modifier: Modifier = Modifier) {
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
-        SecureTextField(
+        PasswordField(
             state = password,
             modifier = Modifier
                 .constrainAs(passwordField) {
                     top.linkTo(loginField.bottom)
                     start.linkTo(startGuideline)
-                },
-            placeholder = {
-                Text(stringResource(R.string.password_edit_text))
-            }
+                }
         )
         Button(
             onClick = {
@@ -211,12 +211,7 @@ fun MyLayout(modifier: Modifier = Modifier) {
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                 )
-                SecureTextField(
-                    state = password,
-                    placeholder = {
-                        Text(stringResource(R.string.password_edit_text))
-                    }
-                )
+                PasswordField(state = password)
                 Button(
                     onClick = {
                         println("TODO login")
@@ -259,6 +254,35 @@ fun MyLayout(modifier: Modifier = Modifier) {
                 .fillMaxHeight()
         )
     }
+}
+
+@Composable
+fun PasswordField(state: TextFieldState, modifier: Modifier = Modifier) {
+    var isVisible by rememberSaveable { mutableStateOf(false) }
+
+    SecureTextField(
+        state = state,
+        modifier = modifier,
+        placeholder = {
+            Text(stringResource(R.string.password_edit_text))
+        },
+        // Show or hide the password
+        textObfuscationMode = if (isVisible) TextObfuscationMode.Visible
+        else TextObfuscationMode.RevealLastTyped,
+        trailingIcon = {
+            IconButton(onClick = { isVisible = !isVisible }) {
+                Icon(
+                    painter = painterResource(
+                        if (isVisible) R.drawable.baseline_visibility_off_24
+                        else R.drawable.baseline_visibility_24
+                    ),
+                    contentDescription = stringResource(
+                        if (isVisible) R.string.hide_password else R.string.show_password
+                    )
+                )
+            }
+        }
+    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)
