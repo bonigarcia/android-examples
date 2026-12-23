@@ -19,6 +19,7 @@ package es.uc3m.android.test.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import es.uc3m.android.test.model.DummyJsonClient
+import es.uc3m.android.test.model.DummyJsonService
 import es.uc3m.android.test.model.Recipe
 import es.uc3m.android.test.model.Todo
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class RestViewModel : ViewModel() {
+// The service is a parameter to be replaced by a fake object in the unit tests
+class RestViewModel(
+    private val apiService: DummyJsonService = DummyJsonClient.apiService
+) : ViewModel() {
     private val _todos = MutableStateFlow<List<Todo>>(emptyList())
     val todos: StateFlow<List<Todo>> = _todos.asStateFlow()
 
@@ -40,7 +44,7 @@ class RestViewModel : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                val response = DummyJsonClient.apiService.getTodos()
+                val response = apiService.getTodos()
                 if (response.isSuccessful) {
                     _todos.value = response.body()?.todos ?: emptyList()
                 }
@@ -55,7 +59,7 @@ class RestViewModel : ViewModel() {
     fun addRecipe(recipe: Recipe) {
         viewModelScope.launch {
             try {
-                val response = DummyJsonClient.apiService.addRecipe(recipe)
+                val response = apiService.addRecipe(recipe)
                 _snackMessage.value = response.code().toString() + " " + response.message()
             } catch (e: Exception) {
                 _snackMessage.value = e.message
