@@ -49,9 +49,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import es.uc3m.android.places.ui.theme.MyAppTheme
-import es.uc3m.android.places.viewmovel.MyViewModel
-import es.uc3m.android.places.viewmovel.PlaceAutocomplete
-import es.uc3m.android.places.viewmovel.PlaceDetails
+import es.uc3m.android.places.viewmodel.MyViewModel
+import es.uc3m.android.places.viewmodel.PlaceAutocomplete
+import es.uc3m.android.places.viewmodel.PlaceDetails
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -14,7 +14,7 @@
  * limitations under the License.
  *
  */
-package es.uc3m.android.places.viewmovel
+package es.uc3m.android.places.viewmodel
 
 import android.app.Application
 import android.graphics.Bitmap

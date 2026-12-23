@@ -72,26 +72,20 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val permission = Manifest.permission.ACCESS_FINE_LOCATION
+    val finePermission = Manifest.permission.ACCESS_FINE_LOCATION
+    val coarsePermission = Manifest.permission.ACCESS_COARSE_LOCATION
     val locationManager = remember {
         context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     }
 
     var locationText by remember { mutableStateOf("") }
-    var permissionsGranted by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(
-                context, permission
-            ) == PackageManager.PERMISSION_GRANTED
-        )
-    }
     var startListening by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        permissionsGranted = isGranted
-        if (isGranted) {
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        // The user can grant the precise location or only the approximate one
+        if (permissions.values.any { isGranted -> isGranted }) {
             startListening = true
         } else {
             Toast.makeText(
@@ -100,9 +94,13 @@ fun MainScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    if (permissionsGranted && startListening) {
+    if (startListening) {
         DisposableEffect(Unit) {
-            val provider = LocationManager.GPS_PROVIDER
+            val provider = if (hasPermission(context, finePermission)) {
+                LocationManager.GPS_PROVIDER
+            } else {
+                LocationManager.NETWORK_PROVIDER
+            }
             val listener = LocationListener { location: Location ->
                 locationText =
                     context.getString(R.string.lat_lon, location.latitude, location.longitude)
@@ -136,10 +134,11 @@ fun MainScreen(modifier: Modifier = Modifier) {
     ) {
         Button(
             onClick = {
-                if (permissionsGranted) {
+                if (hasPermission(context, coarsePermission)) {
                     startListening = true
                 } else {
-                    permissionLauncher.launch(permission)
+                    // Both permissions must be requested together
+                    permissionLauncher.launch(arrayOf(finePermission, coarsePermission))
                 }
             }) {
             Text(stringResource(R.string.get_location))
@@ -150,3 +149,6 @@ fun MainScreen(modifier: Modifier = Modifier) {
         )
     }
 }
+
+fun hasPermission(context: Context, permission: String): Boolean =
+    ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
